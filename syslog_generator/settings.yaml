@@ -1,0 +1,20 @@
+simulation:
+  start_time: "2026-12-14T08:00:00+07:00"
+  incident_duration_minutes: 20
+
+network:
+  firewall: {hostname: "FG-EDGE-01", model: "FortiGate FortiOS 7.4.x", interface_to_router: "port2"}
+  router:
+    hostname: "RTR-CORE-01"
+    model: "Cisco ASR 9000 IOS XR 7.x"
+    interface_to_firewall: "TenGigE0/0/0/0"
+    interface_to_switch: "TenGigE0/0/0/1"
+  switch1:
+    hostname: "SW-ACC-01"
+    model: "Cisco Catalyst 9300 IOS XE 17.x"
+    uplink_to_router: "TenGigabitEthernet1/1/1"
+    mac_ports: ["GigabitEthernet1/0/47", "GigabitEthernet1/0/48"]
+  switch2: {hostname: "SW-ACC-02", model: "Cisco Catalyst 9300 IOS XE 17.x", interface: "GigabitEthernet1/0/47"}
+
+syslog:
+  facilities: {FORTIGATE: 23, IOS_XR: 23, IOS_XE: 23}
