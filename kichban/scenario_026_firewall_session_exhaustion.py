@@ -187,6 +187,12 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
 
         timestamp = clock.get_time_at(offset)
         if device["os"] == "FortiOS":
+            # Keep FortiOS date/time fields in its key-value raw-log body.
+            message = (
+                f'date={timestamp.strftime("%Y-%m-%d")} '
+                f'time={timestamp.strftime("%H:%M:%S")} '
+                f"eventtime={int(timestamp.timestamp())} {message}"
+            )
             syslog_message = formatter.add_device_metadata(device, message)
         else:
             syslog_message = formatter.format_message(
