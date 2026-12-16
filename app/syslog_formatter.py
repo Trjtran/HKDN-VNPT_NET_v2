@@ -1,15 +1,42 @@
+import re
 from datetime import datetime
 
 
 class SyslogFormatter:
-    """Format ban tin mo phong theo kieu hien thi cua tung he dieu hanh.
+    """Format ban tin mo phong theo profile tung he dieu hanh.
 
-    Moi ban tin duoc bo sung metadata dinh danh thong nhat:
-    device_id, hostname va device_ip. device_ip la IP quan ly gia lap
-    khai bao trong topology, khong phai source IP cua goi UDP thuc te.
+    Moi ban tin duoc them PRI va metadata dinh danh thong nhat.
+    Facility local0 (16) duoc dung chung cho cac log mo phong cua project.
+    Severity duoc lay tu ma severity Cisco hoac field level cua FortiOS.
+    Neu khong tim thay severity hop le, dung Notice (5) lam mac dinh.
 
-    Phan raw message van giu profile rieng cua IOS XR, IOS XE va FortiOS.
+    device_ip la IP quan ly gia lap trong topology, khong phai source IP
+    cua goi UDP thuc te. Phan raw message van giu profile rieng cua IOS XR,
+    IOS XE va FortiOS.
     """
+
+    # RFC Syslog: PRI = Facility * 8 + Severity.
+    # local0 = 16; cac muc severity hop le tu 0 den 7.
+    FACILITY = 16
+    DEFAULT_SEVERITY = 5
+
+    SEVERITY_BY_NAME = {
+        "emergency": 0,
+        "emerg": 0,
+        "alert": 1,
+        "critical": 2,
+        "crit": 2,
+        "error": 3,
+        "err": 3,
+        "warning": 4,
+        "warn": 4,
+        "notice": 5,
+        "notification": 5,
+        "information": 6,
+        "informational": 6,
+        "info": 6,
+        "debug": 7,
+    }
 
     @staticmethod
     def _format_timestamp(timestamp):
@@ -32,11 +59,51 @@ class SyslogFormatter:
             f'device_ip="{device["device_ip"]}"'
         )
 
-    def add_device_metadata(self, device, message):
-        """Them metadata dinh danh vao truoc raw log, khong sua raw log."""
+    @classmethod
+    def _extract_severity(cls, message, os_type=None):
+        """Lay severity tu ma Cisco hoac field level FortiOS."""
         if not isinstance(message, str):
             raise TypeError("message phai la chuoi")
-        return f'{self._format_device_metadata(device)} | {message}'
+
+        # Cisco message ID co dang %FACILITY-severity-MNEMONIC.
+        # Tim tren toan bo message de ho tro ca IOS XR va IOS XE co timestamp.
+        cisco_match = re.search(
+            r"%[A-Za-z0-9_]+-([0-7])-[A-Za-z0-9_]+",
+            message
+        )
+        if cisco_match:
+            return int(cisco_match.group(1))
+
+        # FortiOS raw log dung field level="..." hoac level=...
+        if os_type == "FortiOS":
+            forti_match = re.search(
+                r'\blevel\s*=\s*"?([A-Za-z]+)"?',
+                message,
+                re.IGNORECASE
+            )
+            if forti_match:
+                level_name = forti_match.group(1).lower()
+                if level_name in cls.SEVERITY_BY_NAME:
+                    return cls.SEVERITY_BY_NAME[level_name]
+
+        return cls.DEFAULT_SEVERITY
+
+    @classmethod
+    def _format_pri(cls, severity):
+        if not isinstance(severity, int) or not 0 <= severity <= 7:
+            raise ValueError("Severity phai la so nguyen tu 0 den 7")
+        pri = cls.FACILITY * 8 + severity
+        return f"<{pri}>"
+
+    def add_device_metadata(self, device, message):
+        """Them PRI va metadata truoc raw log, khong sua raw message."""
+        if not isinstance(message, str):
+            raise TypeError("message phai la chuoi")
+
+        severity = self._extract_severity(message, device.get("os"))
+        pri = self._format_pri(severity)
+        device_metadata = self._format_device_metadata(device)
+        return f"{pri} {device_metadata} | {message}"
 
     def format_message(self, device, timestamp, message, metadata=None):
         metadata = metadata or {}
