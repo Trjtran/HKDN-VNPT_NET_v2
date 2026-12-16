@@ -53,7 +53,7 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
     destination_ip = "192.0.2.1"
     events = [0, 5, 10, 15, 20]
 
-    print("\\n======================================")
+    print("\n======================================")
     print("SC-019: FORTIGATE ADMIN LOGIN FAILED")
     print("======================================")
     print(f"Thiet bi: {fw['hostname']}")
@@ -75,11 +75,11 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
             timestamp, username, source_ip, destination_ip
         )
         syslog_message = formatter.add_device_metadata(fw, raw_syslog)
-        print(f"\\n[{timestamp}] Lan dang nhap that bai thu {index}")
+        print(f"\n[{timestamp}] Lan dang nhap that bai thu {index}")
         sender.send(syslog_message)
         previous_offset = offset
 
-    print("\\n======================================")
+    print("\n======================================")
     print("SC-019 COMPLETED")
     print("Tong so Syslog da gui:", len(events))
     print("======================================")
