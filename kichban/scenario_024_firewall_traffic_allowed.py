@@ -87,7 +87,7 @@ def run_scenario(topology, clock, generator, sender,
         }
     ]
 
-    print("\\n==============================================")
+    print("\n==============================================")
     print("SC-024: FORTIGATE TRAFFIC ALLOWED")
     print("==============================================")
     print(f"Thiet bi: {device['hostname']}")
@@ -107,11 +107,11 @@ def run_scenario(topology, clock, generator, sender,
             device=device, timestamp=timestamp, session=session
         )
         syslog_message = formatter.add_device_metadata(device, raw_syslog)
-        print(f"\\n[{timestamp}] Traffic Allowed - Session {index}")
+        print(f"\n[{timestamp}] Traffic Allowed - Session {index}")
         sender.send(syslog_message)
         previous_offset = offset
 
-    print("\\n==============================================")
+    print("\n==============================================")
     print("SC-024 COMPLETED")
     print("==============================================")
 
