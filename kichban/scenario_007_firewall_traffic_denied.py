@@ -45,7 +45,7 @@ def build_denied_traffic_log(timestamp):
 
 def run_scenario(topology, clock, generator, sender, mode="instant"):
     """SC-007: FortiGate tu choi mot traffic session."""
-    print("\\n======================================")
+    print("\n======================================")
     print("SC-007: FIREWALL TRAFFIC DENIED")
     print("======================================")
 
@@ -57,8 +57,8 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
     raw_syslog = build_denied_traffic_log(timestamp)
     syslog_message = SyslogFormatter().add_device_metadata(fw, raw_syslog)
 
-    print("\\n[SC-007] FW | Traffic Denied")
+    print("\n[SC-007] FW | Traffic Denied")
     sender.send(syslog_message)
 
-    print("\\nSC-007 HOAN TAT")
+    print("\nSC-007 HOAN TAT")
     print("Tong so Syslog da gui: 1")
