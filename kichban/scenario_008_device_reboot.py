@@ -108,6 +108,9 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
                 interface=event["interface"],
                 status=event["state"],
             )
+            # FortiOS raw log duoc giu nguyen; chi them metadata dinh danh
+            # ben ngoai raw message giong cac scenario FortiGate khac.
+            raw_syslog = formatter.add_device_metadata(fw, raw_syslog)
         else:
             message = generator.generate_message(
                 device_id=device_id,
