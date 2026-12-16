@@ -166,7 +166,7 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
     events = _create_timeline(devices)
     previous_offset = 0
 
-    print("\\n==============================================")
+    print("\n==============================================")
     print("SC-026: FORTIGATE SESSION TABLE EXHAUSTION")
     print("==============================================")
     print("Thiet bi gay ra su co chinh:", devices["FW"]["hostname"])
@@ -199,13 +199,13 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
             )
 
         print(
-            f"\\n[{timestamp}] [SC-026] {device['id']} "
+            f"\n[{timestamp}] [SC-026] {device['id']} "
             f"| +{offset:03d}s | {event_name}"
         )
         sender.send(syslog_message)
         previous_offset = offset
 
-    print("\\n==============================================")
+    print("\n==============================================")
     print("SC-026 COMPLETED")
     print("Tong so Syslog da gui:", len(events))
     print("Su co chinh: FortiGate session capacity reached, then recovered")
