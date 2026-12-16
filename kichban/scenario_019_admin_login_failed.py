@@ -1,3 +1,6 @@
+from syslog_formatter import SyslogFormatter
+
+
 def build_admin_login_failed_log(timestamp, username, source_ip, destination_ip,
                                  method="https"):
     """Tao FortiOS Event/System Admin login failed log.
@@ -44,12 +47,13 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
     if fw is None:
         raise ValueError("Khong tim thay thiet bi FW trong topology")
 
+    formatter = SyslogFormatter()
     username = "admin"
-    source_ip = "192.0.2.10"       # TEST-NET-1, dia chi mo phong
-    destination_ip = "192.0.2.1"  # TEST-NET-1, dia chi mo phong
+    source_ip = "192.0.2.10"
+    destination_ip = "192.0.2.1"
     events = [0, 5, 10, 15, 20]
 
-    print("\n======================================")
+    print("\\n======================================")
     print("SC-019: FORTIGATE ADMIN LOGIN FAILED")
     print("======================================")
     print(f"Thiet bi: {fw['hostname']}")
@@ -70,11 +74,12 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
         raw_syslog = build_admin_login_failed_log(
             timestamp, username, source_ip, destination_ip
         )
-        print(f"\n[{timestamp}] Lan dang nhap that bai thu {index}")
-        sender.send(raw_syslog)
+        syslog_message = formatter.add_device_metadata(fw, raw_syslog)
+        print(f"\\n[{timestamp}] Lan dang nhap that bai thu {index}")
+        sender.send(syslog_message)
         previous_offset = offset
 
-    print("\n======================================")
+    print("\\n======================================")
     print("SC-019 COMPLETED")
     print("Tong so Syslog da gui:", len(events))
     print("======================================")
