@@ -3,6 +3,7 @@
     {
       "id": "RT",
       "hostname": "ASR9000",
+      "device_ip": "192.0.2.1",
       "vendor": "Cisco",
       "model": "ASR 9000",
       "os": "IOS XR",
@@ -16,6 +17,7 @@
     {
       "id": "SW1",
       "hostname": "CAT9300_SW1",
+      "device_ip": "192.0.2.11",
       "vendor": "Cisco",
       "model": "Catalyst 9300",
       "os": "IOS XE",
@@ -27,6 +29,7 @@
     {
       "id": "SW2",
       "hostname": "CAT9300_SW2",
+      "device_ip": "192.0.2.12",
       "vendor": "Cisco",
       "model": "Catalyst 9300",
       "os": "IOS XE",
@@ -38,6 +41,7 @@
     {
       "id": "FW",
       "hostname": "FORTIGATE",
+      "device_ip": "192.0.2.254",
       "vendor": "Fortinet",
       "model": "FortiGate",
       "os": "FortiOS",
