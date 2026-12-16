@@ -30,11 +30,13 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
 
     # Cac moc thoi gian la gia dinh cua kich ban, khong phai timer cua hang.
     events = [
-        {"offset": 0.0, "device": "SW1", "kind": "INTERFACE", "event_type": "LINK", "interface": sw1["interfaces"]["to_rt"], "state": "down", "description": "SW1 phat hien mat physical link den RT"},
-        {"offset": 0.2, "device": "SW1", "kind": "INTERFACE", "event_type": "LINEPROTO", "interface": sw1["interfaces"]["to_rt"], "state": "down", "description": "SW1 line protocol chuyen Down"},
-        {"offset": 0.5, "device": "SW2", "kind": "INTERFACE", "event_type": "LINK", "interface": sw2["interfaces"]["to_rt"], "state": "down", "description": "SW2 phat hien mat physical link den RT"},
-        {"offset": 0.7, "device": "SW2", "kind": "INTERFACE", "event_type": "LINEPROTO", "interface": sw2["interfaces"]["to_rt"], "state": "down", "description": "SW2 line protocol chuyen Down"},
-        {"offset": 1.0, "device": "FW", "kind": "FORTIGATE", "interface": fw["interfaces"]["to_rt"], "state": "down", "description": "FortiGate ghi nhan link den RT Down"},
+        {"offset": 0.0, "device": "RT", "kind": "REBOOT_START", "description": "RT bat dau qua trinh reload (su kien mo phong)"},
+        {"offset": 0.2, "device": "RT", "kind": "REBOOT_PROGRESS", "description": "RT dang khoi dong lai (su kien mo phong)"},
+        {"offset": 1.0, "device": "SW1", "kind": "INTERFACE", "event_type": "LINK", "interface": sw1["interfaces"]["to_rt"], "state": "down", "description": "SW1 phat hien mat physical link den RT"},
+        {"offset": 1.2, "device": "SW1", "kind": "INTERFACE", "event_type": "LINEPROTO", "interface": sw1["interfaces"]["to_rt"], "state": "down", "description": "SW1 line protocol chuyen Down"},
+        {"offset": 1.5, "device": "SW2", "kind": "INTERFACE", "event_type": "LINK", "interface": sw2["interfaces"]["to_rt"], "state": "down", "description": "SW2 phat hien mat physical link den RT"},
+        {"offset": 1.7, "device": "SW2", "kind": "INTERFACE", "event_type": "LINEPROTO", "interface": sw2["interfaces"]["to_rt"], "state": "down", "description": "SW2 line protocol chuyen Down"},
+        {"offset": 2.0, "device": "FW", "kind": "FORTIGATE", "interface": fw["interfaces"]["to_rt"], "state": "down", "description": "FortiGate ghi nhan link den RT Down"},
         {"offset": 180.0, "device": "RT", "kind": "REBOOT_NODE_READY", "description": "Node tren RT tro lai trang thai IOS XR RUN"},
         {"offset": 185.0, "device": "SW1", "kind": "INTERFACE", "event_type": "LINK", "interface": sw1["interfaces"]["to_rt"], "state": "up", "description": "SW1 phat hien physical link duoc khoi phuc"},
         {"offset": 185.2, "device": "SW1", "kind": "INTERFACE", "event_type": "LINEPROTO", "interface": sw1["interfaces"]["to_rt"], "state": "up", "description": "SW1 line protocol chuyen Up"},
@@ -46,6 +48,7 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
     print(f"Thiet bi chinh: {rt['hostname']}")
     print("Thiet bi quan sat anh huong: SW1, SW2, FW")
     print(f"Tong so Syslog du kien: {len(events)}")
+    print("Log bat dau reboot duoc danh dau la su kien mo phong SC-008")
     print("Thoi gian reboot va phuc hoi: gia dinh mo phong")
 
     previous_offset = 0.0
@@ -63,7 +66,25 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
         device_id = event["device"]
         device = devices[device_id]
 
-        if event["kind"] == "REBOOT_NODE_READY":
+        if event["kind"] in ("REBOOT_START", "REBOOT_PROGRESS"):
+            # Day la log su kien mo phong cua SC-008, khong gan ma syslog
+            # gia mao nhu mot thong diep chinh thuc cua Cisco IOS XR.
+            if event["kind"] == "REBOOT_START":
+                message = "SC-008 SIMULATION: Router reload initiated"
+            else:
+                message = "SC-008 SIMULATION: Router is restarting"
+
+            raw_syslog = formatter.format_message(
+                device=rt,
+                timestamp=timestamp,
+                message=message,
+                metadata={
+                    "node_id": "RP/0/RSP0/CPU0",
+                    "process_name": "syslog",
+                    "process_id": 1,
+                },
+            )
+        elif event["kind"] == "REBOOT_NODE_READY":
             # Mau message Cisco IOS XR: PLATFORM-INVMGR-6-NODE_STATE_CHANGE.
             # process_name va PID theo vi du tai lieu, khong khang dinh la gia tri thuc te.
             message = (
