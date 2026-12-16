@@ -1,18 +1,10 @@
+from syslog_formatter import SyslogFormatter
+
+
 def build_traffic_allowed_syslog(device, timestamp, session):
-    """
-    Tao raw FortiOS Traffic Forward log.
-
-    Log ID: 0000000002
-    Meaning: Allowed traffic
-    Severity: Notice
-
-    Cac IP, port, policy va session ID la du lieu mo phong.
-    """
-
+    """Tao raw FortiOS Traffic Forward log; giu nguyen schema goc."""
     date_text = timestamp.strftime("%Y-%m-%d")
     time_text = timestamp.strftime("%H:%M:%S")
-
-    # eventtime duoc mo phong theo epoch nanoseconds
     eventtime = int(timestamp.timestamp() * 1_000_000_000)
 
     return (
@@ -48,117 +40,54 @@ def build_traffic_allowed_syslog(device, timestamp, session):
 
 def run_scenario(topology, clock, generator, sender,
                  mode="accelerated"):
-    """
-    SC-024: FortiGate Traffic Allowed.
-
-    Mo phong 5 phien forward traffic duoc Firewall cho phep.
-    Moi phien tao mot ban tin Traffic Allowed.
-    """
-
+    """SC-024: FortiGate Traffic Allowed."""
     device = next(
-        (item for item in topology["devices"]
-         if item["id"] == "FW"),
+        (item for item in topology["devices"] if item["id"] == "FW"),
         None
     )
-
     if device is None:
         raise ValueError("Khong tim thay thiet bi FW")
 
-    # Cac dia chi TEST-NET duoc dung cho mo phong.
+    formatter = SyslogFormatter()
     sessions = [
         {
-            "offset": 0,
-            "srcip": "192.0.2.10",
-            "srcport": 51001,
-            "srcintf": "port1",
-            "dstip": "198.51.100.10",
-            "dstport": 443,
-            "dstintf": "port2",
-            "sessionid": 10001,
-            "proto": 6,
-            "policyid": 1,
-            "service": "HTTPS",
-            "duration": 12,
-            "sentbyte": 1250,
-            "rcvdbyte": 8450,
-            "sentpkt": 15,
-            "rcvdpkt": 22
+            "offset": 0, "srcip": "192.0.2.10", "srcport": 51001,
+            "srcintf": "port1", "dstip": "198.51.100.10", "dstport": 443,
+            "dstintf": "port2", "sessionid": 10001, "proto": 6,
+            "policyid": 1, "service": "HTTPS", "duration": 12,
+            "sentbyte": 1250, "rcvdbyte": 8450, "sentpkt": 15, "rcvdpkt": 22
         },
         {
-            "offset": 2,
-            "srcip": "192.0.2.11",
-            "srcport": 51002,
-            "srcintf": "port1",
-            "dstip": "198.51.100.20",
-            "dstport": 80,
-            "dstintf": "port2",
-            "sessionid": 10002,
-            "proto": 6,
-            "policyid": 1,
-            "service": "HTTP",
-            "duration": 8,
-            "sentbyte": 850,
-            "rcvdbyte": 4200,
-            "sentpkt": 10,
-            "rcvdpkt": 16
+            "offset": 2, "srcip": "192.0.2.11", "srcport": 51002,
+            "srcintf": "port1", "dstip": "198.51.100.20", "dstport": 80,
+            "dstintf": "port2", "sessionid": 10002, "proto": 6,
+            "policyid": 1, "service": "HTTP", "duration": 8,
+            "sentbyte": 850, "rcvdbyte": 4200, "sentpkt": 10, "rcvdpkt": 16
         },
         {
-            "offset": 5,
-            "srcip": "192.0.2.12",
-            "srcport": 51003,
-            "srcintf": "port1",
-            "dstip": "198.51.100.30",
-            "dstport": 53,
-            "dstintf": "port2",
-            "sessionid": 10003,
-            "proto": 17,
-            "policyid": 2,
-            "service": "DNS",
-            "duration": 3,
-            "sentbyte": 120,
-            "rcvdbyte": 350,
-            "sentpkt": 2,
-            "rcvdpkt": 2
+            "offset": 5, "srcip": "192.0.2.12", "srcport": 51003,
+            "srcintf": "port1", "dstip": "198.51.100.30", "dstport": 53,
+            "dstintf": "port2", "sessionid": 10003, "proto": 17,
+            "policyid": 2, "service": "DNS", "duration": 3,
+            "sentbyte": 120, "rcvdbyte": 350, "sentpkt": 2, "rcvdpkt": 2
         },
         {
-            "offset": 9,
-            "srcip": "192.0.2.13",
-            "srcport": 51004,
-            "srcintf": "port1",
-            "dstip": "198.51.100.40",
-            "dstport": 443,
-            "dstintf": "port2",
-            "sessionid": 10004,
-            "proto": 6,
-            "policyid": 1,
-            "service": "HTTPS",
-            "duration": 15,
-            "sentbyte": 2100,
-            "rcvdbyte": 15200,
-            "sentpkt": 25,
-            "rcvdpkt": 40
+            "offset": 9, "srcip": "192.0.2.13", "srcport": 51004,
+            "srcintf": "port1", "dstip": "198.51.100.40", "dstport": 443,
+            "dstintf": "port2", "sessionid": 10004, "proto": 6,
+            "policyid": 1, "service": "HTTPS", "duration": 15,
+            "sentbyte": 2100, "rcvdbyte": 15200, "sentpkt": 25, "rcvdpkt": 40
         },
         {
-            "offset": 14,
-            "srcip": "192.0.2.14",
-            "srcport": 51005,
-            "srcintf": "port1",
-            "dstip": "198.51.100.50",
-            "dstport": 123,
-            "dstintf": "port2",
-            "sessionid": 10005,
-            "proto": 17,
-            "policyid": 3,
-            "service": "NTP",
-            "duration": 4,
-            "sentbyte": 90,
-            "rcvdbyte": 90,
-            "sentpkt": 1,
-            "rcvdpkt": 1
+            "offset": 14, "srcip": "192.0.2.14", "srcport": 51005,
+            "srcintf": "port1", "dstip": "198.51.100.50", "dstport": 123,
+            "dstintf": "port2", "sessionid": 10005, "proto": 17,
+            "policyid": 3, "service": "NTP", "duration": 4,
+            "sentbyte": 90, "rcvdbyte": 90, "sentpkt": 1, "rcvdpkt": 1
         }
     ]
 
-    print("\n==============================================")
+    print("\\n==============================================")
     print("SC-024: FORTIGATE TRAFFIC ALLOWED")
     print("==============================================")
     print(f"Thiet bi: {device['hostname']}")
@@ -166,32 +95,23 @@ def run_scenario(topology, clock, generator, sender,
     print("Hanh dong Firewall: ACCEPT")
 
     previous_offset = 0
-
     for index, session in enumerate(sessions, start=1):
-
         offset = session["offset"]
-
         if mode == "accelerated":
             clock.wait(offset - previous_offset)
+        elif mode != "instant":
+            raise ValueError("Mode phai la instant hoac accelerated")
 
         timestamp = clock.get_time_at(offset)
-
-        syslog_message = build_traffic_allowed_syslog(
-            device=device,
-            timestamp=timestamp,
-            session=session
+        raw_syslog = build_traffic_allowed_syslog(
+            device=device, timestamp=timestamp, session=session
         )
-
-        print(
-            f"\n[{timestamp}] "
-            f"Traffic Allowed - Session {index}"
-        )
-
+        syslog_message = formatter.add_device_metadata(device, raw_syslog)
+        print(f"\\n[{timestamp}] Traffic Allowed - Session {index}")
         sender.send(syslog_message)
-
         previous_offset = offset
 
-    print("\n==============================================")
+    print("\\n==============================================")
     print("SC-024 COMPLETED")
     print("==============================================")
 
@@ -200,10 +120,7 @@ if __name__ == "__main__":
     import os
     import sys
 
-    BASE_DIR = os.path.dirname(
-        os.path.dirname(os.path.abspath(__file__))
-    )
-
+    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     sys.path.insert(0, BASE_DIR)
     sys.path.insert(0, os.path.join(BASE_DIR, "app"))
 
@@ -213,19 +130,10 @@ if __name__ == "__main__":
 
     topology = load_topology()
     clock = SimulationClock(speed=60)
-
-    sender = SyslogSender(
-        host="127.0.0.1",
-        port=5514
-    )
+    sender = SyslogSender(host="127.0.0.1", port=5514)
 
     try:
-        run_scenario(
-            topology,
-            clock,
-            generator=None,
-            sender=sender,
-            mode="accelerated"
-        )
+        run_scenario(topology, clock, generator=None, sender=sender,
+                     mode="accelerated")
     finally:
         sender.close()
