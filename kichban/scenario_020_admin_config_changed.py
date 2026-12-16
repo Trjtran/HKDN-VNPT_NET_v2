@@ -9,8 +9,8 @@ def build_config_syslog(device, timestamp, logid, level,
     eventtime = int(timestamp.timestamp() * 1_000_000_000)
 
     message = (
-        f'date="{date_text}" '
-        f'time="{time_text}" '
+        f'date={date_text} '
+        f'time={time_text} '
         f'logid="{logid}" '
         f'type="event" '
         f'subtype="system" '
