@@ -11,7 +11,7 @@ from scenario_019_admin_login_failed import run_scenario as run_sc019
 from scenario_020_admin_config_changed import run_scenario as run_sc020
 from scenario_024_firewall_traffic_allowed import run_scenario as run_sc024
 from scenario_025_ssh_brute_force import run_scenario as run_sc025
-from scenario_026_layer2_broadcast_storm import run_scenario as run_sc026
+from scenario_026_firewall_session_exhaustion import run_scenario as run_sc026
 
 
 SCENARIOS = {
@@ -82,7 +82,7 @@ SCENARIOS = {
     },
     "14": {
         "id": "SC-026",
-        "name": "Layer 2 Loop / Broadcast Storm - SW1 + overlapping incidents",
+        "name": "FortiGate Session Table Exhaustion - overlapping incidents",
         "run": run_sc026
     }
 }
