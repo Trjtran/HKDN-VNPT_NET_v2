@@ -7,7 +7,6 @@ Access Layer nay khong duoc khai bao thanh thiet bi rieng trong topology.json.
 Cac log SC-026 duoc tao rieng, khong goi lai ham tao log cua SC-001-SC-025.
 """
 
-from datetime import datetime
 from syslog_formatter import SyslogFormatter
 
 
@@ -62,7 +61,7 @@ def _build_fw_event(timestamp, sequence):
 
 
 def _create_event_timeline(sw1, rt, sw2, fw):
-    """Lap timeline 28 su kien, sap xep theo offset tang dan."""
+    """Lap timeline 26 su kien, sap xep theo offset tang dan."""
     events = [
         # Su co chinh: loop trong Access Layer phia sau SW1.
         (0, "SW1", "loop_signature",
@@ -96,7 +95,7 @@ def _create_event_timeline(sw1, rt, sw2, fw):
         (50, "RT", "uplink_drops_repeat",
          _build_rt_event(
              "UPLINK_QUEUE_PRESSURE",
-             "egress queue pressure and input drops persist on TenGigE0/0/0/1"
+             "ingress queue pressure and input drops persist on TenGigE0/0/0/1"
          )),
         (60, "SW2", "ssh_failure_2", None),
         (75, "FW", "traffic_deny_2", None),
