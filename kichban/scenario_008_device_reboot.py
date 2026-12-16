@@ -6,9 +6,9 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
     """SC-008: Mo phong RT reboot va cac thiet bi lien ket phat hien mat ket noi.
 
     Cac moc thoi gian reboot/phuc hoi la gia dinh mo phong, khong phai timer
-    duoc Cisco cong bo cho moi thiet bi. Log reload-start duoc danh dau ro la
-    log tong hop cua scenario, khong gia mao message ID native cua Cisco.
-    Log NODE_STATE_CHANGE la message IOS XR co mau trong tai lieu Cisco;
+    duoc Cisco cong bo cho moi thiet bi. Scenario khong tu tao Syslog reload-start
+    vi chua xac minh duoc message native tuong ung. Log NODE_STATE_CHANGE la
+    message IOS XR co mau trong tai lieu Cisco;
     no the hien mot node da vao IOS XR RUN, khong tu khang dinh toan bo
     chassis ASR 9000 da hoan tat reboot.
     """
@@ -28,12 +28,9 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
     fw = devices["FW"]
     formatter = SyslogFormatter()
 
-    # Thoi diem chi la kich ban mo phong; cac thiet bi peer tu quan sat link.
+    # Moc bat dau reboot (offset 0) chi la moc noi bo cua kich ban,
+    # khong phat Syslog tu RT. Cac thiet bi peer tu quan sat trang thai link.
     events = [
-        {
-            "offset": 0.0, "device": "RT", "kind": "REBOOT_START",
-            "description": "RT ghi nhan yeu cau reload (log tong hop SC-008)"
-        },
         {
             "offset": 1.0, "device": "SW1", "kind": "INTERFACE",
             "event_type": "LINK", "interface": sw1["interfaces"]["to_rt"],
@@ -119,21 +116,7 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
         device_id = event["device"]
         device = devices[device_id]
 
-        if event["kind"] == "REBOOT_START":
-            # Thong diep tong hop de mo ta lenh reload trong lab.
-            # Khong xem day la message ID native cua IOS XR.
-            message = "SC-008 SIMULATION: Operator requested router reload"
-            raw_syslog = formatter.format_message(
-                device=rt,
-                timestamp=timestamp,
-                message=message,
-                metadata={
-                    "node_id": "RP/0/RSP0/CPU0",
-                    "process_name": "SC008",
-                    "process_id": 8008,
-                },
-            )
-        elif event["kind"] == "REBOOT_NODE_READY":
+        if event["kind"] == "REBOOT_NODE_READY":
             # Cisco IOS XR co message ID nay cho su kien node vao IOS XR RUN.
             # Node trong body la node duoc bao cao; header la node gui log.
             message = (
