@@ -6,7 +6,7 @@ imported from SC-001 through SC-025.
 Lab assumptions:
 - SW1 and SW2 user traffic reaches shared protected services through RT and FW.
 - RT has an IP SLA/reachability probe for a service beyond FW.
-- FortiGate session capacity is represented by a configurable lab threshold.
+- FortiGate session capacity is represented by a simulated lab threshold.
 - Session exhaustion messages are explicitly marked SIMULATION; they are not
   presented as exact native FortiOS event IDs or universal vendor messages.
 - SW2 administrator authentication failures are a separate overlapping event,
@@ -55,12 +55,12 @@ def _create_timeline(devices):
         (0, fw, "session_pressure_warning",
          _build_fw_event(
              "warning",
-             "session usage reached 85 percent of the configured lab threshold"
+             "session usage reached 85 percent of the simulated session capacity"
          )),
         (15, fw, "session_pressure_critical",
          _build_fw_event(
              "alert",
-             "session usage reached the configured lab warning threshold; "
+             "session usage reached the simulated lab warning threshold; "
              "new-session allocation is under pressure"
          )),
         (25, rt, "probe_latency",
@@ -94,7 +94,7 @@ def _create_timeline(devices):
         (95, fw, "session_pressure_persists",
          _build_fw_event(
              "alert",
-             "session table remains at the configured lab capacity; "
+             "session table remains at the simulated lab capacity; "
              "new connection attempts continue to fail in the simulation"
          )),
         (110, sw2, "sw2_admin_login_failure_3",
@@ -120,7 +120,7 @@ def _create_timeline(devices):
         (205, fw, "session_capacity_recovered",
          _build_fw_event(
              "notice",
-             "session usage returned below the configured lab threshold; "
+             "session usage returned below the simulated lab threshold; "
              "new-session allocation is restored in the simulation"
          )),
         (225, rt, "probe_recovered",
@@ -148,14 +148,14 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
         raise ValueError("Mode phai la instant hoac accelerated")
 
     devices = {device["id"]: device for device in topology["devices"]}
-    required = ("RT", "SW2", "FW")
+    required = ("RT", "SW1", "SW2", "FW")
     missing = [device_id for device_id in required if device_id not in devices]
     if missing:
         raise ValueError(
             "Topology thieu thiet bi cho SC-026: " + ", ".join(missing)
         )
 
-    expected_os = {"RT": "IOS XR", "SW2": "IOS XE", "FW": "FortiOS"}
+    expected_os = {"RT": "IOS XR", "SW1": "IOS XE", "SW2": "IOS XE", "FW": "FortiOS"}
     for device_id, os_name in expected_os.items():
         if devices[device_id].get("os") != os_name:
             raise ValueError(
@@ -170,7 +170,7 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
     print("SC-026: FORTIGATE SESSION TABLE EXHAUSTION")
     print("==============================================")
     print("Thiet bi gay ra su co chinh:", devices["FW"]["hostname"])
-    print("Thiet bi quan sat anh huong:", devices["RT"]["hostname"])
+    print("Thiet bi quan sat anh huong:", devices["RT"]["hostname"])\n    print("Nhanh nguoi dung di qua FW (gia dinh lab): SW1 va SW2")
     print("Su co doc lap chong lan:", devices["SW2"]["hostname"],
           "- administrator login failures")
     print("Gia dinh lab: RT co IP SLA probe den dich vu nam sau FW")
