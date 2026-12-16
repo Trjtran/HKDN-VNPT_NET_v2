@@ -10,6 +10,7 @@ from scenario_009_bgp_malformed_update import run_scenario as run_sc009
 from scenario_019_admin_login_failed import run_scenario as run_sc019
 from scenario_020_admin_config_changed import run_scenario as run_sc020
 from scenario_024_firewall_traffic_allowed import run_scenario as run_sc024
+from scenario_025_ssh_brute_force import run_scenario as run_sc025
 
 SCENARIOS = {
     "1": {
@@ -71,6 +72,11 @@ SCENARIOS = {
     "id": "SC-024",
     "name": "FortiGate Traffic Allowed",
     "run": run_sc024
+    },
+"13": {
+    "id": "SC-025",
+    "name": "SSH Brute Force - SW1 Catalyst 9300",
+    "run": run_sc025
     },
 }
 
