@@ -32,6 +32,12 @@ class SyslogFormatter:
             f'device_ip="{device["device_ip"]}"'
         )
 
+    def add_device_metadata(self, device, message):
+        """Them metadata dinh danh vao truoc raw log, khong sua raw log."""
+        if not isinstance(message, str):
+            raise TypeError("message phai la chuoi")
+        return f'{self._format_device_metadata(device)} | {message}'
+
     def format_message(self, device, timestamp, message, metadata=None):
         metadata = metadata or {}
         os_type = device.get("os")
@@ -43,14 +49,11 @@ class SyslogFormatter:
         elif os_type == "IOS XE":
             raw_message = self._format_ios_xe(timestamp, message)
         elif os_type == "FortiOS":
-            # FortiOS log giu nguyen cau truc key-value goc.
             raw_message = message
         else:
             raise ValueError(f"Chua ho tro he dieu hanh: {os_type}")
 
-        # Metadata dung chung giup Logstash nhan dien thiet bi,
-        # ke ca khi raw message cua mot so OS khong co hostname.
-        return f'{self._format_device_metadata(device)} | {raw_message}'
+        return self.add_device_metadata(device, raw_message)
 
     def _format_ios_xr(self, device, timestamp, message, metadata):
         node_id = metadata.get("node_id", "RP/0/RSP0/CPU0")
