@@ -1,16 +1,11 @@
+from syslog_formatter import SyslogFormatter
+
+
 def build_config_syslog(device, timestamp, logid, level,
                         logdesc, fields):
-    """
-    Tao raw FortiOS key-value log.
-
-    Log ID va cac truong du lieu theo FortiOS.
-    Cac gia tri cau hinh cu the la du lieu mo phong.
-    """
-
+    """Tao raw FortiOS key-value log, giu nguyen cac field goc."""
     date_text = timestamp.strftime("%Y-%m-%d")
     time_text = timestamp.strftime("%H:%M:%S")
-
-    # FortiOS eventtime: Unix timestamp nanoseconds
     eventtime = int(timestamp.timestamp() * 1_000_000_000)
 
     message = (
@@ -35,30 +30,18 @@ def build_config_syslog(device, timestamp, logid, level,
 
 def run_scenario(topology, clock, generator, sender,
                  mode="accelerated"):
-    """
-    SC-020: FortiGate Admin Configuration Changed.
-
-    Mo phong mot phien quan tri:
-    1. Tao object cau hinh.
-    2. Thay doi attribute.
-    3. Ket thuc phien va ghi nhan Configuration changed.
-
-    Thoi gian va noi dung thay doi la du lieu mo phong.
-    """
-
+    """SC-020: FortiGate Admin Configuration Changed."""
     device = next(
-        (item for item in topology["devices"]
-         if item["id"] == "FW"),
+        (item for item in topology["devices"] if item["id"] == "FW"),
         None
     )
-
     if device is None:
         raise ValueError("Khong tim thay thiet bi FW")
 
+    formatter = SyslogFormatter()
     username = "admin"
     source_ip = "192.0.2.10"
     ui = f"https({source_ip})"
-
     config_transaction_id = 12001
 
     events = [
@@ -69,13 +52,9 @@ def run_scenario(topology, clock, generator, sender,
             "level": "information",
             "logdesc": "Object configured",
             "fields": {
-                "user": username,
-                "ui": ui,
-                "action": "Add",
-                "cfgobj": "SC020_POLICY",
-                "cfgpath": "firewall.policy",
-                "cfgtid": config_transaction_id,
-                "msg": "Object configured"
+                "user": username, "ui": ui, "action": "Add",
+                "cfgobj": "SC020_POLICY", "cfgpath": "firewall.policy",
+                "cfgtid": config_transaction_id, "msg": "Object configured"
             }
         },
         {
@@ -85,13 +64,10 @@ def run_scenario(topology, clock, generator, sender,
             "level": "information",
             "logdesc": "Attribute configured",
             "fields": {
-                "user": username,
-                "ui": ui,
-                "action": "Edit",
+                "user": username, "ui": ui, "action": "Edit",
                 "cfgpath": "firewall.policy",
                 "cfgattr": "name[SC020_POLICY]",
-                "cfgtid": config_transaction_id,
-                "msg": "Attribute configured"
+                "cfgtid": config_transaction_id, "msg": "Attribute configured"
             }
         },
         {
@@ -101,14 +77,13 @@ def run_scenario(topology, clock, generator, sender,
             "level": "alert",
             "logdesc": "Configuration changed",
             "fields": {
-                "user": username,
-                "ui": ui,
+                "user": username, "ui": ui,
                 "msg": "Configuration is changed in the admin session"
             }
         }
     ]
 
-    print("\n==============================================")
+    print("\\n==============================================")
     print("SC-020: FORTIGATE ADMIN CONFIGURATION CHANGED")
     print("==============================================")
     print(f"Thiet bi: {device['hostname']}")
@@ -117,32 +92,25 @@ def run_scenario(topology, clock, generator, sender,
     print(f"So luong Syslog: {len(events)}")
 
     previous_offset = 0
-
     for event in events:
-
         offset = event["offset"]
-
         if mode == "accelerated":
             clock.wait(offset - previous_offset)
+        elif mode != "instant":
+            raise ValueError("Mode phai la instant hoac accelerated")
 
         timestamp = clock.get_time_at(offset)
-
-        syslog_message = build_config_syslog(
-            device=device,
-            timestamp=timestamp,
-            logid=event["logid"],
-            level=event["level"],
-            logdesc=event["logdesc"],
+        raw_syslog = build_config_syslog(
+            device=device, timestamp=timestamp, logid=event["logid"],
+            level=event["level"], logdesc=event["logdesc"],
             fields=event["fields"]
         )
-
-        print(f"\n[{timestamp}] {event['description']}")
-
+        syslog_message = formatter.add_device_metadata(device, raw_syslog)
+        print(f"\\n[{timestamp}] {event['description']}")
         sender.send(syslog_message)
-
         previous_offset = offset
 
-    print("\n==============================================")
+    print("\\n==============================================")
     print("SC-020 COMPLETED")
     print("==============================================")
 
@@ -151,10 +119,7 @@ if __name__ == "__main__":
     import os
     import sys
 
-    BASE_DIR = os.path.dirname(
-        os.path.dirname(os.path.abspath(__file__))
-    )
-
+    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     sys.path.insert(0, BASE_DIR)
     sys.path.insert(0, os.path.join(BASE_DIR, "app"))
 
@@ -164,19 +129,10 @@ if __name__ == "__main__":
 
     topology = load_topology()
     clock = SimulationClock(speed=60)
-
-    sender = SyslogSender(
-        host="127.0.0.1",
-        port=5514
-    )
+    sender = SyslogSender(host="127.0.0.1", port=5514)
 
     try:
-        run_scenario(
-            topology,
-            clock,
-            generator=None,
-            sender=sender,
-            mode="accelerated"
-        )
+        run_scenario(topology, clock, generator=None, sender=sender,
+                     mode="accelerated")
     finally:
         sender.close()
