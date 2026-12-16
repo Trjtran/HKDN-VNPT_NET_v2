@@ -170,7 +170,8 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
     print("SC-026: FORTIGATE SESSION TABLE EXHAUSTION")
     print("==============================================")
     print("Thiet bi gay ra su co chinh:", devices["FW"]["hostname"])
-    print("Thiet bi quan sat anh huong:", devices["RT"]["hostname"])\n    print("Nhanh nguoi dung di qua FW (gia dinh lab): SW1 va SW2")
+    print("Thiet bi quan sat anh huong:", devices["RT"]["hostname"])
+    print("Nhanh nguoi dung di qua FW (gia dinh lab): SW1 va SW2")
     print("Su co doc lap chong lan:", devices["SW2"]["hostname"],
           "- administrator login failures")
     print("Gia dinh lab: RT co IP SLA probe den dich vu nam sau FW")
