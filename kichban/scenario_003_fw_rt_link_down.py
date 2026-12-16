@@ -1,4 +1,5 @@
 from scenario_001_rt_sw1_link_down import build_syslog
+from syslog_formatter import SyslogFormatter
 
 
 def build_fortigate_syslog(device, timestamp, interface, status):
@@ -64,6 +65,8 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
             raw_syslog = build_fortigate_syslog(
                 fw, timestamp, fw_interface, event["state"]
             )
+            # Them metadata dinh danh cho log FW, giu nguyen raw FortiOS.
+            raw_syslog = SyslogFormatter().add_device_metadata(fw, raw_syslog)
         else:
             message = generator.generate_message(
                 device_id="RT", event_type="LINK",
