@@ -57,8 +57,20 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
     raw_syslog = build_denied_traffic_log(timestamp)
     syslog_message = SyslogFormatter().add_device_metadata(fw, raw_syslog)
 
-    print("\n[SC-007] FW | Traffic Denied")
-    sender.send(syslog_message)
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
 
-    print("\nSC-007 HOAN TAT")
-    print("Tong so Syslog da gui: 1")
+    print("\n[SC-007] FW | Traffic Denied")
+
+    if sender.send(syslog_message):
+        sent_count += 1
+    else:
+        failed_count += 1
+
+    print("\n======================================")
+    print("SC-007 HOAN TAT")
+    print("Tong so Syslog thu gui: 1")
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
+    print("======================================")

@@ -83,6 +83,10 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
     print(f"Total attempts: {len(events)}")
     print("----------------------------------------------")
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     previous_offset = 0
 
     for index, event in enumerate(events, start=1):
@@ -114,13 +118,18 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
         )
         print(f"Phase : {event['phase']}")
 
-        sender.send(raw_syslog)
+        if sender.send(raw_syslog):
+            sent_count += 1
+        else:
+            failed_count += 1
 
         previous_offset = offset
 
     print("\n==============================================")
     print("SC-025 COMPLETED")
     print("Target device:", sw1["hostname"])
-    print("Total Syslog sent:", len(events))
+    print("Tong so Syslog thu gui:", len(events))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
     print("Result: All SSH authentication attempts failed")
     print("==============================================")

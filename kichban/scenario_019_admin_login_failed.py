@@ -61,6 +61,10 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
     print(f"Source IP: {source_ip}")
     print(f"So luong Syslog: {len(events)}")
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     previous_offset = 0
     for index, offset in enumerate(events, start=1):
         if mode == "accelerated":
@@ -76,10 +80,17 @@ def run_scenario(topology, clock, generator, sender, mode="accelerated"):
         )
         syslog_message = formatter.add_device_metadata(fw, raw_syslog)
         print(f"\n[{timestamp}] Lan dang nhap that bai thu {index}")
-        sender.send(syslog_message)
+
+        if sender.send(syslog_message):
+            sent_count += 1
+        else:
+            failed_count += 1
+
         previous_offset = offset
 
     print("\n======================================")
     print("SC-019 COMPLETED")
-    print("Tong so Syslog da gui:", len(events))
+    print("Tong so Syslog thu gui:", len(events))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
     print("======================================")

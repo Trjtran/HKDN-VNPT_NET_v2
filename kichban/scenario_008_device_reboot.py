@@ -101,6 +101,10 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
     print("Khong phat Syslog tu RT trong khoang thoi gian reboot mo phong.")
     print("Thoi gian reboot 180 giay va do tre phuc hoi 5 giay la gia dinh mo phong.")
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     previous_offset = 0.0
 
     for event in events:
@@ -155,10 +159,17 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
             )
 
         print(f"\n[SC-008] {timestamp} | {device_id} | {event['description']}")
-        sender.send(raw_syslog)
+
+        if sender.send(raw_syslog):
+            sent_count += 1
+        else:
+            failed_count += 1
+
         previous_offset = offset
 
     print("\n======================================")
     print("SC-008 HOAN TAT")
-    print("Tong so Syslog da gui:", len(events))
+    print("Tong so Syslog thu gui:", len(events))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
     print("======================================")

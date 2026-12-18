@@ -50,6 +50,10 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
         {"offset": 300.1, "device": "RT", "state": "Up"},
     ]
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     previous_offset = 0
     for event in events:
         offset = event["offset"]
@@ -75,8 +79,16 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
             raw_syslog = build_syslog("RT", rt, timestamp, message)
 
         print(f'\n[SC-003] {event["device"]} | {event["state"]}')
-        sender.send(raw_syslog)
+        if sender.send(raw_syslog):
+            sent_count += 1
+        else:
+            failed_count += 1
+
         previous_offset = offset
 
-    print("\nSC-003 HOAN TAT")
-    print("Tong so Syslog da gui:", len(events))
+    print("\n======================================")
+    print("SC-003 HOAN TAT")
+    print("Tong so Syslog thu gui:", len(events))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
+    print("======================================")

@@ -94,6 +94,10 @@ def run_scenario(topology, clock, generator, sender,
     print(f"So luong phien mo phong: {len(sessions)}")
     print("Hanh dong Firewall: ACCEPT")
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     previous_offset = 0
     for index, session in enumerate(sessions, start=1):
         offset = session["offset"]
@@ -108,11 +112,19 @@ def run_scenario(topology, clock, generator, sender,
         )
         syslog_message = formatter.add_device_metadata(device, raw_syslog)
         print(f"\n[{timestamp}] Traffic Allowed - Session {index}")
-        sender.send(syslog_message)
+
+        if sender.send(syslog_message):
+            sent_count += 1
+        else:
+            failed_count += 1
+
         previous_offset = offset
 
     print("\n==============================================")
     print("SC-024 COMPLETED")
+    print("Tong so Syslog thu gui:", len(sessions))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
     print("==============================================")
 
 

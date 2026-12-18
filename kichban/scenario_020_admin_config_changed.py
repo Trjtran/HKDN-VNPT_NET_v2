@@ -91,6 +91,10 @@ def run_scenario(topology, clock, generator, sender,
     print(f"Source IP: {source_ip}")
     print(f"So luong Syslog: {len(events)}")
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     previous_offset = 0
     for event in events:
         offset = event["offset"]
@@ -107,11 +111,19 @@ def run_scenario(topology, clock, generator, sender,
         )
         syslog_message = formatter.add_device_metadata(device, raw_syslog)
         print(f"\n[{timestamp}] {event['description']}")
-        sender.send(syslog_message)
+
+        if sender.send(syslog_message):
+            sent_count += 1
+        else:
+            failed_count += 1
+
         previous_offset = offset
 
     print("\n==============================================")
     print("SC-020 COMPLETED")
+    print("Tong so Syslog thu gui:", len(events))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
     print("==============================================")
 
 

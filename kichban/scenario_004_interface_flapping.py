@@ -23,6 +23,10 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
         events.append({"offset": offset + 10, "state": "Up"})
         offset += 20
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     previous_offset = 0
     for event in events:
         current_offset = event["offset"]
@@ -52,9 +56,18 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
         )
 
         print(f"\n[SC-004] RT | {interface} | {event['state']} | {timestamp}")
-        sender.send(raw_syslog)
+
+        if sender.send(raw_syslog):
+            sent_count += 1
+        else:
+            failed_count += 1
+
         previous_offset = current_offset
 
-    print("\nSC-004 HOAN TAT")
+    print("\n======================================")
+    print("SC-004 HOAN TAT")
     print("So chu ky Flapping: 3")
-    print("Tong so Syslog da gui:", len(events))
+    print("Tong so Syslog thu gui:", len(events))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
+    print("======================================")

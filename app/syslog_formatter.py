@@ -68,7 +68,7 @@ class SyslogFormatter:
         # Cisco message ID co dang %FACILITY-severity-MNEMONIC.
         # Tim tren toan bo message de ho tro ca IOS XR va IOS XE co timestamp.
         cisco_match = re.search(
-            r"%[A-Za-z0-9_]+-([0-7])-[A-Za-z0-9_]+",
+            r"%[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*-([0-7])-[A-Za-z0-9_]+",
             message
         )
         if cisco_match:

@@ -26,6 +26,10 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
     formatter = SyslogFormatter()
     previous_offset = 0
 
+    # Thong ke ket qua gui Syslog
+    sent_count = 0
+    failed_count = 0
+
     for event in events:
         current_offset = event["offset"]
         if mode == "accelerated":
@@ -63,10 +67,16 @@ def run_scenario(topology, clock, generator, sender, mode="instant"):
             f"\n[SC-002] {event['device']} | "
             f"{event['event_type']} | {event['state']}"
         )
-        sender.send(raw_syslog)
+        if sender.send(raw_syslog):
+            sent_count += 1
+        else:
+            failed_count += 1
+
         previous_offset = current_offset
 
     print("\n======================================")
     print("SC-002 HOAN TAT")
-    print("Tong so Syslog da gui:", len(events))
+    print("Tong so Syslog thu gui:", len(events))
+    print("Gui thanh cong tai socket:", sent_count)
+    print("Gui that bai tai socket:", failed_count)
     print("======================================")

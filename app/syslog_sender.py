@@ -15,10 +15,13 @@ class SyslogSender:
             socket.AF_INET,
             socket.SOCK_DGRAM
         )
-
+        
+    
     def send(self, message):
         """
         Gửi một thông điệp Syslog qua UDP.
+        Trả về True nếu gửi thành công tại phía socket,
+        False nếu gặp lỗi khi gửi.
         """
 
         try:
@@ -30,9 +33,13 @@ class SyslogSender:
             )
 
             print(f"[SENT] {self.host}:{self.port} | {message}")
+            return True
 
         except OSError as error:
             print(f"[ERROR] Khong gui duoc Syslog: {error}")
+            return False
+
+
 
     def close(self):
         """
