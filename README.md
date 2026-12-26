@@ -243,9 +243,3 @@ Các hạng mục dự kiến phát triển tiếp:
 - Lưu trữ kết quả Alarm đã xử lý trong PostgreSQL.
 - Xây dựng giao diện giám sát, tìm kiếm và thống kê cảnh báo.
 - Bổ sung kiểm thử tích hợp và đánh giá khả năng xử lý dữ liệu.
-
-## 12. Lưu ý bảo mật và phạm vi sử dụng
-
-Cấu hình Docker Compose hiện tại đặt `xpack.security.enabled=false` cho Elasticsearch và không cấu hình xác thực cho các dịch vụ. Đây là cấu hình phục vụ môi trường lab/mô phỏng, không nên đưa trực tiếp lên môi trường production hoặc mở các cổng dịch vụ ra Internet.
-
-Không commit mật khẩu, token, private key, dữ liệu log nhạy cảm hoặc dữ liệu thực tế của hệ thống mạng. Trước khi triển khai ở môi trường khác, cần rà soát lại cấu hình mạng, bảo mật và tài nguyên máy chủ.
