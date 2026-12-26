@@ -31,7 +31,7 @@ Python Syslog Generator
       Kibana
 ```
 
-- Generator gửi Syslog đến `127.0.0.1:5514`.
+- Generator gửi Syslog đến `x.x.x.x:5514`.
 - Logstash lắng nghe UDP trên cổng `5514`, phân tích metadata và nội dung log, sau đó chuyển dữ liệu đến Elasticsearch.
 - Elasticsearch lưu dữ liệu theo nhóm thiết bị.
 - Kibana kết nối Elasticsearch để tìm kiếm và phân tích dữ liệu.
@@ -117,8 +117,6 @@ Chương trình hiện đăng ký 13 kịch bản:
 | SC-020 | FortiGate Admin Configuration Changed |
 | SC-024 | FortiGate Traffic Allowed |
 | SC-025 | SSH Brute Force trên Switch 1 |
-
-Việc một kịch bản được đăng ký trong chương trình không đồng nghĩa tất cả kịch bản đã được kiểm thử tích hợp end-to-end. Kết quả kiểm thử cần được ghi nhận riêng.
 
 ## 6. Yêu cầu môi trường
 
