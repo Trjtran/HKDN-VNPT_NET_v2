@@ -26,7 +26,7 @@ Python Syslog Generator
         v
    Elasticsearch
         |
-        | Search / query
+        | Search
         v
       Kibana
 ```
@@ -96,7 +96,7 @@ Các kết nối trong topology:
 | RT – SW1 | RT `TenGigE0/0/0/1` ↔ SW1 `TenGigabitEthernet1/1/1` |
 | RT – SW2 | RT `TenGigE0/0/0/2` ↔ SW2 `TenGigabitEthernet1/1/1` |
 
-Các địa chỉ thuộc dải dành cho tài liệu và mô phỏng (TEST-NET-1), không đại diện cho địa chỉ thiết bị đang hoạt động trên mạng sản xuất.
+Các địa chỉ thuộc dải dành cho tài liệu và mô phỏng, không đại diện cho địa chỉ thiết bị đang hoạt động trên mạng sản xuất.
 
 ## 5. Các kịch bản mô phỏng
 
