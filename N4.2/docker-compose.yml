@@ -1,0 +1,56 @@
+
+services:
+  # ==========================================
+  # 1. ELASTICSEARCH - Luu tru va tim kiem log
+  # ==========================================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.6
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    mem_limit: 2g
+    restart: unless-stopped
+
+  # ==========================================
+  # 2. KIBANA - Giao dien tim kiem va phan tich
+  # ==========================================
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.5.6
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    mem_limit: 2g
+    restart: unless-stopped
+
+  # ==========================================
+  # 3. LOGSTASH - Thu thap va xu ly Syslog
+  # ==========================================
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.5.6
+    container_name: logstash
+    ports:
+      - "5514:5514/udp"
+      - "9600:9600"
+    volumes:
+      - ./logstash/network.conf:/usr/share/logstash/pipeline/network.conf:ro
+    depends_on:
+      - elasticsearch
+    mem_limit: 1g
+    restart: unless-stopped
+
+# ==========================================
+# 4. PERSISTENT STORAGE
+# ==========================================
+volumes:
+  es_data:
+
